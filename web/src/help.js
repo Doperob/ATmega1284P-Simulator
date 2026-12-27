@@ -3,6 +3,7 @@ export const HELP = `
 <ol>
 <li><b>Open your workspace</b> (📂 top left): the folder that contains your course folders (<code>01_led</code>, <code>02_datentypen</code>, …, <code>avr_makefile</code>). Nothing is copied: the files stay in your repo.</li>
 <li><b>Click a folder</b> in the file tree: its code (<code>p.c</code>) opens in the editor and the folder becomes the project. The matching board of the script is chosen automatically (folder 01–03 basic setup, 04–06 + button, 07–10 + encoder, 11 + servo, 12–14 + LCD, 15 + motor).</li>
+<li>In the <b>code editor</b>, C/AVR suggestions appear as you type, and opening brackets, braces and quotes insert their closing pair.</li>
 <li><b>▶ Run</b> (Ctrl/Cmd+Enter) builds with your own <code>makefile</code> (exactly like <code>make</code> in the script) and simulates <code>p.elf</code>. The selector next to it can also run <code>s.elf</code> (the lecturer's solution that <code>make programlsg</code> would flash) or any other .elf, without building.</li>
 <li><b>⏸ Pause / ▶ Continue</b> is the big button in the toolbar (shortcut: <kbd>Space</kbd>). ⤓ Step runs one instruction, ⟲ resets, ■ stops.</li>
 <li>The <b>Terminal</b> (bottom) is a real shell in the project folder: run <code>make</code>, <code>make show</code>, <code>make clean</code> yourself. <code>make program</code> needs the real programmer.</li>

@@ -7,13 +7,14 @@
   "scripts": {
     "build": "node build.mjs",
     "start": "node server/server.js",
-    "test": "node test/host.test.mjs && node test/model.test.mjs && node test/server.test.mjs",
+    "test": "node test/editor.test.mjs && node test/host.test.mjs && node test/model.test.mjs && node test/server.test.mjs",
     "postinstall": "node build.mjs",
     "test:ui": "node test/ui.smoke.mjs",
     "presets": "node tools/make-presets.mjs",
     "regs": "node tools/gen-regs.mjs"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.8.0",
     "@codemirror/lang-cpp": "^6.0.2",
     "@codemirror/language": "^6.10.0",
