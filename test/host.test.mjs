@@ -18,7 +18,7 @@ class Host {
       while ((i = this.buf.indexOf('\n')) >= 0) {
         const line = this.buf.slice(0, i); this.buf = this.buf.slice(i + 1);
         let m; try { m = JSON.parse(line); } catch { continue; }
-        if (m.t === 'b') { this.batch = m; this.edges.push(...m.ed); }
+        if (m.t === 'b') { this.batch = m; const at = performance.now(); this.edges.push(...m.ed.map((e) => [...e, at])); }
         else if (m.t === 'warn') this.warns.push(m);
         else if (m.t === 'lcd') this.lcd = m;
         else if (m.t === 'regs') this.regs = m;
@@ -45,6 +45,15 @@ console.log('led_blink: PD0 toggles every 500 ms of simulated time');
   await h.until(() => h.pin('D0').length > 6);
   const e = h.pin('D0').slice(2, 6); const d = e.slice(1).map((x, i) => x[0] - e[i][0]);
   ok(d.every((x) => Math.abs(x - 10_000_000) < 2000), `intervals ${d.join(',')} cycles (expect 10,000,000)`);
+  h.stop();
+}
+console.log('led_blink: 1× speed matches real time');
+{
+  const h = new Host(await prog('led_blink')); h.send('speed 1');
+  await h.until(() => h.pin('D0').length > 4, 5000);
+  const edges = h.pin('D0');
+  const elapsedMs = edges[4][3] - edges[2][3];
+  ok(elapsedMs >= 800 && elapsedMs <= 1200, `two 500 ms intervals take ${elapsedMs.toFixed(0)} ms of wall time`);
   h.stop();
 }
 console.log('button_poll: external level drives PIND');
