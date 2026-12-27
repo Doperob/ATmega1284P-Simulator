@@ -1,0 +1,21 @@
+diff --git a/simavr/sim/avr_timer.c b/simavr/sim/avr_timer.c
+--- a/simavr/sim/avr_timer.c
++++ b/simavr/sim/avr_timer.c
+@@ -410,7 +410,7 @@ avr_timer_tcnt_write(
+ 	if (!p->tov_top)
+ 		return;
+ 
+-	if (tcnt >= p->tov_top)
++	if (tcnt > p->tov_top)
+ 		tcnt = 0;
+ 
+ 	if (!(p->ext_clock_flags & (AVR_TIMER_EXTCLK_FLAG_TN | AVR_TIMER_EXTCLK_FLAG_AS2)) ||
+@@ -424,7 +424,7 @@ avr_timer_tcnt_write(
+ 
+ 		avr_timer_cancel_all_cycle_timers(avr, p, 0);
+ 
+-		uint64_t cycles = (tcnt * p->tov_cycles) / p->tov_top;
++		uint64_t cycles = (tcnt * p->tov_cycles) / ((uint32_t)p->tov_top + 1);
+ 
+ 		//	printf("%s-%c %d/%d -- cycles %d/%d\n", __FUNCTION__, p->name, tcnt, p->tov_top, (uint32_t)cycles, (uint32_t)p->tov_cycles);
+ 

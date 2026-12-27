@@ -56,6 +56,9 @@ mkdir -p vendor
 [ -d vendor/simavr/.git ] || git clone https://github.com/buserror/simavr.git vendor/simavr
 git -C vendor/simavr fetch -q origin "$SIMAVR_REV" 2>/dev/null || true
 git -C vendor/simavr checkout -q "$SIMAVR_REV"
+if ! git -C vendor/simavr apply --reverse --check "$PWD/simavr-tcnt-max.patch" >/dev/null 2>&1; then
+  git -C vendor/simavr apply "$PWD/simavr-tcnt-max.patch"
+fi
 make -C vendor/simavr/simavr -j"$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)"
 
 say "3/4  Simulation host"

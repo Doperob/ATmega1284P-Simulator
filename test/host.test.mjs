@@ -84,6 +84,14 @@ console.log('timer1_1hz: LED toggles every second');
   ok(!!h.regs && h.regs.io.length === 0x1e0 * 2, 'register dump present');
   h.stop();
 }
+console.log('timer1_max: TCNT1 can be preloaded with 65535');
+{
+  const h = new Host(await prog('timer1_max')); h.send('speed 0');
+  await h.until(() => h.pin('D0').length > 0);
+  const first = h.pin('D0')[0];
+  ok(first && first[0] < 100, `first overflow after ${first && first[0]} cycles (expect under 100)`);
+  h.stop();
+}
 console.log('servo_pwm: 50 Hz, 1.5 ms pulse on OC1A');
 {
   const h = new Host(await prog('servo_pwm')); h.send('speed 0');
