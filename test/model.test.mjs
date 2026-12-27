@@ -74,6 +74,7 @@ console.log('placement rules');
 {
   const c = load('05-lcd');
   ok(/only one/.test(placementProblem(c, { id: 'x', type: 'lcd', c: 9, g: 40, rot: 0, props: {} }) || ''), 'a second LCD is refused');
+  ok(!placementProblem({ parts: [], wires: [] }, { id: 'x', type: 'psu', c: 8, g: 0, rot: 0, props: {} }) && /column 8/.test(placementProblem({ parts: [], wires: [] }, { id: 'x', type: 'psu', c: 9, g: 0, rot: 0, props: {} }) || ''), 'adapter can be placed only at its marked location');
   ok(/covered by/.test(placementProblem(c, { id: 'x', type: 'res', c: 5, g: 5, rot: 0, props: { span: 2, ohm: 100 } }) || ''), 'nothing can be placed under the adapter');
   ok(reservedHoles(c.parts.find((p) => p.type === 'psu')).length === 12 * 14, 'adapter reserves columns 2-13 of rails 1-2 and area 1');
   const sh = evaluate({ ...c, wires: [...c.wires, { id: 'z', a: { c: 40, g: 0 }, b: { c: 40, g: 1 }, color: 'red' }] }, { pins: idle() });

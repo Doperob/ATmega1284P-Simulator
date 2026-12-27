@@ -6,11 +6,11 @@ const two = (a, b) => (p) => [{ n: a, dx: 0, dy: 0 }, { n: b, dx: p.span, dy: 0 
 const row = (names, dy = 0) => names.map((n, i) => ({ n, dx: i, dy }));
 
 export const PARTS = {
-  psu: { label: 'USB power + programmer adapter', group: 'Power', unique: true, props: {},
+  psu: { label: 'USB power + programmer adapter', group: 'Power', unique: true, fixedAt: { c: 8, g: 0 }, props: {},
     // the green adapter board of the script: feeds the upper two rail pairs (R0, R1); it covers columns 2-13
     pins: () => [{ n: 'GND', dx: 0, dy: 0 }, { n: '+5V', dx: 0, dy: 1 }, { n: 'V1-', dx: 0, dy: 12 }, { n: 'V1+', dx: 0, dy: 13 }],
     reserved: { c0: -6, c1: 5, g0: 0, g1: 13 },
-    hint: 'Power/programming adapter (script part 1). Feeds rail pairs 1 and 2; its 10-pin JTAG ribbon goes to the PC.' },
+    hint: 'Power/programming adapter (script part 1). Place at column 8, rail 0. Feeds rail pairs 1 and 2; its 10-pin JTAG ribbon goes to the PC.' },
   mcu: { label: 'ATmega1284P', group: 'Chip', unique: true, props: {},
     // top row (pins 40..21) in row J of area 1, bottom row (pins 1..20) in row A of area 2 - the chip straddles rail pair 2 (script figure)
     pins: () => DIP40.map((n, i) => { const k = i + 1; return k <= 20 ? { n, dx: k - 1, dy: 3, num: k } : { n, dx: 40 - k, dy: 0, num: k }; }),

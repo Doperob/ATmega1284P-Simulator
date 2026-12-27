@@ -81,7 +81,7 @@ export class Breadboard {
 
   buildPalette() {
     const p = this.palette; p.innerHTML = '';
-    const groups = {}; for (const [type, def] of Object.entries(PARTS)) if (type !== 'psu') (groups[def.group] ||= []).push(type);
+    const groups = {}; for (const [type, def] of Object.entries(PARTS)) (groups[def.group] ||= []).push(type);
     p.append(h('button', { class: 'tool', 'data-tool': 'wire', onclick: () => this.pickTool('wire') }, '〰 Wire'));
     this.wireSel = h('select', { title: 'Wire colour', onchange: () => (this.wireColor = this.wireSel.value) }, Object.keys(WIRE_COLORS).map((c) => h('option', { value: c, selected: c === this.wireColor }, c))); p.append(this.wireSel);
     for (const [grp, types] of Object.entries(groups)) { p.append(h('span', { class: 'grp', text: grp })); for (const t of types) p.append(h('button', { class: 'tool', 'data-tool': t, title: PARTS[t].hint || '', onclick: () => this.pickTool(t) }, PARTS[t].label)); }
@@ -214,7 +214,7 @@ export class Breadboard {
     if ('slots' in props) num('slots', 'Slots', 2, 200);
     if (target.type === 'trim' && !this.placing) b.append(h('label', {}, 'Position ', h('input', { type: 'range', min: 0, max: 100, value: Math.round(props.pos * 100), oninput: (e) => { const p = this.circuit.parts.find((x) => x.id === target.id); if (p) { p.props.pos = e.target.value / 100; this.app.sim.runEval(); this.render(); this.app.circuitChanged(); } } })));
     if (!['psu', 'mcu', 'hdr', 'lcd', 'servo', 'l293d'].includes(target.type)) b.append(h('button', { onclick: () => (this.placing ? ((this.placing.rot ^= 1), this.drawOverlay()) : this.rotateSel()) }, '⟳ Rotate (R)'));
-    if (!this.placing && target.type !== 'psu') b.append(h('button', { onclick: () => this.deleteSel() }, 'Delete'));
+    if (!this.placing) b.append(h('button', { onclick: () => this.deleteSel() }, 'Delete'));
   }
   rotateSel() {
     const p = this.circuit.parts.find((x) => x.id === this.sel?.id); if (!p) return;

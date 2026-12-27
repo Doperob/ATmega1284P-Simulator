@@ -13,6 +13,7 @@ export function reservedHoles(part) {
 }
 export function placementProblem(circuit, part, ignoreId) {
   const def = PARTS[part.type];
+  if (def.fixedAt && (part.c !== def.fixedAt.c || part.g !== def.fixedAt.g)) return `must be placed at column ${def.fixedAt.c}, rail 0`;
   if (def.unique && circuit.parts.some((p) => p.type === part.type && p.id !== ignoreId)) return `only one ${def.label} is supported`;
   const holes = partPinHoles(part);
   for (const h of holes) if (!validHole(h.c, h.g)) return 'outside the board';

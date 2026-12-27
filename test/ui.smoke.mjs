@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import WebSocket from 'ws';
+import { holeX, holeY } from '../web/src/model/board.js';
 
 const root = path.resolve(new URL('..', import.meta.url).pathname);
 const PORT = 5190, BASE = `http://localhost:${PORT}`;
@@ -79,6 +80,11 @@ bb_test: {
   await A().saveBoardDialog(); ok(await until(() => A().boardList?.user?.length === 1), 'board saved under "My boards"'); 
   const r0 = A().circuit.parts.length; A().circuit.parts.pop(); await A().loadBoard('user', 'my-board'); ok(A().circuit.parts.length === r0, 'saved board loads back with all its parts');
   ok(fs.existsSync(path.join(home, 'boards', 'my-board.json')), 'board file is in ~/.avrlab/boards: ' + fs.readdirSync(path.join(home, 'boards')).join(',')); ok(!fs.existsSync(path.join(ws, '01_led', 'circuit.json')), 'nothing is written into the repo');
+  const psu = A().circuit.parts.find((p) => p.type === 'psu'); bb.sel = { kind: 'part', id: psu.id }; bb.renderProps();
+  bb.propsBar.querySelector('button').click(); ok(!A().circuit.parts.some((p) => p.type === 'psu'), 'USB adapter can be deleted');
+  const psuTool = bb.palette.querySelector('[data-tool="psu"]'); ok(!!psuTool, 'USB adapter is available in the Power palette'); psuTool.click();
+  bb.svg.dispatchEvent(new w.MouseEvent('mousedown', { bubbles: true, button: 0, clientX: holeX(8), clientY: holeY(0) }));
+  ok(A().circuit.parts.some((p) => p.type === 'psu' && p.c === 8 && p.g === 0), 'USB adapter can be added back at its marked location');
   bb.pickTool('lcd'); await sleep(10); bb.setMode('interact');
 }
 
