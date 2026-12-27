@@ -6,8 +6,15 @@ import { cpp } from '@codemirror/lang-cpp';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { setDiagnostics } from '@codemirror/lint';
 import { bracketMatching, indentOnInput } from '@codemirror/language';
+import { autocompletion, closeBrackets, closeBracketsKeymap, completeAnyWord, completeFromList, completionKeymap } from '@codemirror/autocomplete';
 
 const setBps = StateEffect.define(), setCur = StateEffect.define();
+const cCompletions = completeFromList([
+  ...'auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while _Bool _Complex _Imaginary'.split(' ').map((label) => ({ label, type: 'keyword' })),
+  ...'bool size_t uint8_t uint16_t uint32_t int8_t int16_t int32_t'.split(' ').map((label) => ({ label, type: 'type', detail: 'C / AVR type' })),
+  ...'main printf sprintf snprintf puts putchar getchar strlen strcmp strcpy memcpy memset'.split(' ').map((label) => ({ label, type: 'function', detail: 'C standard library' })),
+  ...'DDRB PORTB PINB DDRC PORTC PINC DDRD PORTD PIND SREG F_CPU sei cli ISR _delay_ms _delay_us'.split(' ').map((label) => ({ label, type: 'constant', detail: 'AVR' })),
+]);
 class BP extends GutterMarker { toEl() { const e = document.createElement('span'); e.className = 'cm-bp'; e.textContent = '●'; return e; } }
 const bpMarker = new BP();
 const bpField = StateField.define({
@@ -27,9 +34,9 @@ export function createEditor(parent, { onChange, onRun, onSave, onBreakpoint }) 
     state: EditorState.create({
       doc: '',
       extensions: [
-        lineNumbers(), highlightActiveLine(), highlightActiveLineGutter(), history(), drawSelection(), indentOnInput(), bracketMatching(), cpp(), oneDark, bpField, curField,
+        lineNumbers(), highlightActiveLine(), highlightActiveLineGutter(), history(), drawSelection(), indentOnInput(), bracketMatching(), closeBrackets(), autocompletion({ override: [cCompletions, completeAnyWord] }), cpp(), oneDark, bpField, curField,
         gutter({ class: 'cm-bp-gutter', markers: (v) => v.state.field(bpField), initialSpacer: () => bpMarker, domEventHandlers: { mousedown: (v, line) => { const n = v.state.doc.lineAt(line.from).number; onBreakpoint?.(n); return true; } } }),
-        keymap.of([{ key: 'Mod-Enter', run: () => (onRun?.(), true) }, { key: 'Mod-s', run: () => (onSave?.(), true) }, indentWithTab, ...defaultKeymap, ...historyKeymap]),
+        keymap.of([{ key: 'Mod-Enter', run: () => (onRun?.(), true) }, { key: 'Mod-s', run: () => (onSave?.(), true) }, ...closeBracketsKeymap, ...completionKeymap, indentWithTab, ...defaultKeymap, ...historyKeymap]),
         EditorView.updateListener.of((u) => { if (u.docChanged && !silent) onChange?.(u.state.doc.toString()); }),
         EditorState.tabSize.of(4),
       ],
